@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Shaders/petal_fall.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://Spritesheets/petal_animation.png" id="2_petal"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_petal"]
+shader = ExtResource("1_shader")
+shader_parameter/petal_sheet = ExtResource("2_petal")
+shader_parameter/frame_grid = Vector2(2, 2)
+shader_parameter/frame_count = 4
+shader_parameter/tile_size = 16.0
+shader_parameter/density = 0.6
+shader_parameter/fall_speed = 12.0
+shader_parameter/column_speed_variation = 0.4
+shader_parameter/animation_fps = 1.0
+shader_parameter/scatter = 8.0
+shader_parameter/sway_amount = 6.0
+shader_parameter/sway_speed = 0.6
+shader_parameter/opacity = 1.0
+
+[node name="PetalFall" type="ColorRect"]
+material = SubResource("ShaderMaterial_petal")
+offset_right = 256.0
+offset_bottom = 240.0
+mouse_filter = 2

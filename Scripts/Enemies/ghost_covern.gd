@@ -88,8 +88,8 @@ var intangible_cooldown_timer: float = 0.0
 # ==============================================================================
 
 @export_category("Health")
-@export var max_health: int = 10
-@export var contact_damage_value: int = 1
+@export var max_health: int = 25
+@export var contact_damage_value: int = 10
 
 ## Optional drop override; empty uses the default DropManager table.
 @export var drop_table: DropTable

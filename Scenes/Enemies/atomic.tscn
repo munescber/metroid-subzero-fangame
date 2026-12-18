@@ -114,7 +114,7 @@ radius = 8.0
 [node name="Atomic" type="CharacterBody2D" unique_id=1232447307 groups=["respawnable"]]
 script = ExtResource("8_script")
 electric_field_duration = 1.0
-electric_field_damage = 10
+electric_field_damage = 20
 sfx_charge_loop = ExtResource("2_y2l4w")
 sfx_electric_field_loop = ExtResource("2_y2l4w")
 
@@ -152,7 +152,7 @@ visible = false
 collision_layer = 8
 collision_mask = 16
 script = ExtResource("4_hitbox")
-damage = 2
+damage = 10
 one_shot = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactDamage" unique_id=804922576]

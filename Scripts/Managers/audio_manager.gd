@@ -93,6 +93,16 @@ func play_music(stream: AudioStream, volume_db: float = 0.0) -> void:
 	_music_player.stream = stream
 	_music_player.play()
 
+## The background track currently loaded (null if none), so a temporary track can hand back to it.
+func get_music() -> AudioStream:
+	return _music_player.stream if _music_player else null
+
+## The background volume without any jingle duck applied.
+func get_music_volume_db() -> float:
+	if _music_player == null:
+		return 0.0
+	return _duck_base_db if _ducked else _music_player.volume_db
+
 func stop_music() -> void:
 	_ducked = false
 	if _music_player:

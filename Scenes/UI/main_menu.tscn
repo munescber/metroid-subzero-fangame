@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://2mkx6q62j3fl"]
 
-[ext_resource type="Script" path="res://Scripts/UI/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://cf1u5tmdnwvar" path="res://Scripts/UI/main_menu.gd" id="1_menu"]
+[ext_resource type="AudioStream" uid="uid://f7uwf02624nd" path="res://Audio/Music/sm_title_theme.wav" id="2_i2xx2"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=2026257063]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,8 +12,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_menu")
+music = ExtResource("2_i2xx2")
 
-[node name="Fill" type="ColorRect" parent="."]
+[node name="Fill" type="ColorRect" parent="." unique_id=1596058815]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,7 +24,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="MenuCenter" type="CenterContainer" parent="."]
+[node name="MenuCenter" type="CenterContainer" parent="." unique_id=724870960]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,31 +33,31 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Options" type="VBoxContainer" parent="MenuCenter"]
+[node name="Options" type="VBoxContainer" parent="MenuCenter" unique_id=1363294520]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="StartGame" type="Label" parent="MenuCenter/Options"]
+[node name="StartGame" type="Label" parent="MenuCenter/Options" unique_id=2099715316]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "START GAME"
 horizontal_alignment = 1
 
-[node name="Continue" type="Label" parent="MenuCenter/Options"]
+[node name="Continue" type="Label" parent="MenuCenter/Options" unique_id=1523994054]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "CONTINUE"
 horizontal_alignment = 1
 
-[node name="Quit" type="Label" parent="MenuCenter/Options"]
+[node name="Quit" type="Label" parent="MenuCenter/Options" unique_id=1854097066]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "QUIT"
 horizontal_alignment = 1
 
-[node name="ConfirmCenter" type="CenterContainer" parent="."]
+[node name="ConfirmCenter" type="CenterContainer" parent="." unique_id=700460594]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -65,26 +67,26 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Confirm" type="VBoxContainer" parent="ConfirmCenter"]
+[node name="Confirm" type="VBoxContainer" parent="ConfirmCenter" unique_id=605285634]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Message" type="Label" parent="ConfirmCenter/Confirm"]
+[node name="Message" type="Label" parent="ConfirmCenter/Confirm" unique_id=1396677247]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "START A NEW GAME? EXISTING PROGRESS WILL BE OVERWRITTEN."
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="Cancel" type="Label" parent="ConfirmCenter/Confirm"]
+[node name="Cancel" type="Label" parent="ConfirmCenter/Confirm" unique_id=1271564347]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "CANCEL"
 horizontal_alignment = 1
 
-[node name="NewGame" type="Label" parent="ConfirmCenter/Confirm"]
+[node name="NewGame" type="Label" parent="ConfirmCenter/Confirm" unique_id=1311536617]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "NEW GAME"

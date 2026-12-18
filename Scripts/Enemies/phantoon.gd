@@ -14,8 +14,10 @@ signal defeated
 @export var debug_enabled: bool = false
 ## Stable id so the boss stays defeated after saving.
 @export var save_id: String = ""
-@export var max_health: int = 100
-@export var contact_damage_value: int = 1
+@export var max_health: int = 400
+## Normal beam shots are absorbed without damage; only shots with pierces_armor (charge beam) and missiles hurt.
+@export var beam_immune: bool = true
+@export var contact_damage_value: int = 15
 
 ## Disable specific attacks/states to test the rest of the fight in isolation.
 @export_category("Feature Toggles")
@@ -114,6 +116,17 @@ signal defeated
 @export var death_drop_spread: float = 48.0
 ## Seconds the pickups stay (the usual drop time is shorter).
 @export var death_drop_lifetime: float = 20.0
+
+@export_category("Audio")
+## Played (SFX bus, at the boss) when a burst, a bouncing curtain or a flame wall is cast.
+@export var fire_sfx: AudioStream
+@export var fire_sfx_volume_db: float = 0.0
+## Played when health drops below one of `scream_health_fractions`, and on death.
+@export var scream_sfx: AudioStream
+@export var scream_sfx_volume_db: float = 0.0
+## Health fractions (1.0 = full) that trigger a scream when crossed downwards. A value of 0.99 screams on
+## the first hit.
+@export var scream_health_fractions: Array[float] = [0.99, 0.75, 0.50, 0.25]
 
 ## Helpers for trying the fight out. Leave off for the real fight.
 @export_category("Testing")
@@ -526,6 +539,7 @@ func _spawn_flame_wall() -> void:
 	var chosen_side: float = columns.keys().pick_random()
 	var chosen_x: float = columns[chosen_side]
 	var travel := Vector2(-chosen_side, 0.0)  # Flames fly away from their wall
+	_play_fire_sfx()
 
 	for i in range(count):
 		var flame := scene.instantiate() as RadialProjectile
@@ -600,6 +614,7 @@ func spawn_burst_attack() -> void:
 	var rotation_offset = phase_1_burst_rotation if phase == 1 else phase_2_burst_rotation
 	var count = _current_burst_count()
 	var angle_step = TAU / count
+	_play_fire_sfx()
 
 	for i in range(count):
 		var angle = (i * angle_step) + rotation_offset
@@ -634,6 +649,7 @@ func spawn_bounce_attack() -> void:
 	var spacing = bounce_spacing
 	var start_offset = -(fireball_count - 1) * spacing / 2.0  # Center the pattern
 	var space_state = get_world_2d().direct_space_state
+	_play_fire_sfx()
 
 	for i in range(fireball_count):
 		# Calculate horizontal offset for this fireball
@@ -712,6 +728,23 @@ func _on_health_damaged(amount: int, new_health: int) -> void:
 		print_debug("[Phantoon] Took damage: ", amount, " | Health: ", new_health, "/", max_health)
 	# Visual feedback: red tint while the flash timer runs (drawn by _update_visuals)
 	damage_flash_timer.start(0.12)
+	# The killing blow screams from _on_health_died instead
+	if new_health > 0:
+		_check_scream_thresholds(new_health + amount, new_health)
+
+
+## Screams once per threshold crossed by this hit (at most one scream per hit).
+func _check_scream_thresholds(old_health: int, new_health: int) -> void:
+	var old_fraction := float(old_health) / maxf(float(max_health), 1.0)
+	var new_fraction := float(new_health) / maxf(float(max_health), 1.0)
+	for threshold in scream_health_fractions:
+		if old_fraction > threshold and new_fraction <= threshold:
+			AudioManager.play_sfx_2d(scream_sfx, global_position, scream_sfx_volume_db)
+			return
+
+
+func _play_fire_sfx() -> void:
+	AudioManager.play_sfx_2d(fire_sfx, global_position, fire_sfx_volume_db)
 
 
 ## A defeated boss removes itself, so it reports through SaveManager.set_flag() instead.
@@ -729,6 +762,7 @@ func _on_health_died() -> void:
 	DropManager.drop_guaranteed(self, death_health_drops, death_missile_drops, death_drop_spread, death_drop_lifetime)
 	if debug_enabled:
 		print_debug("[Phantoon] Boss defeated!")
+	AudioManager.play_sfx_2d(scream_sfx, global_position, scream_sfx_volume_db)
 	is_dying = true
 	is_intangible = false
 	intangible_warning_timer = 0.0

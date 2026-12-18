@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MapRoomData" format=3 uid="uid://ddp8qq6pjewg8"]
+
+[ext_resource type="Script" uid="uid://dmluw87r61h2k" path="res://Scripts/Levels/map_room_data.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://d2740notwctbn" path="res://Resources/Map/Icons/tile_door_left.tres" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+level_id = &"wrecked_ship"
+room_id = &"bossroom_phantoon"
+map_position = Vector2i(8, -1)
+icons = Array[Texture2D]([ExtResource("2_icon")])

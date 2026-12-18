@@ -15,7 +15,7 @@ const SPRITE_ROTATION_OFFSET := PI / 2.0
 
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 180.0
-var damage: int = 3
+var damage: int = 20
 var life_timer: float = 2.5
 var shooter: Node = null
 var has_impacted: bool = false

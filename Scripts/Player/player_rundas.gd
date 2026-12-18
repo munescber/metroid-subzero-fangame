@@ -18,7 +18,7 @@ signal died
 # ==================================================
 
 const MOVE_SPEED := 80.0
-const SHOOT_COOLDOWN := 0.10
+const SHOOT_COOLDOWN := 0.25
 const MISSILE_COOLDOWN := 0.20
 const BULLET_OFFSET := Vector2(12, 0)
 const AIM_UP_ANGLE := PI/4
@@ -85,6 +85,8 @@ var is_spin_jumping: bool = false
 @export var sfx_land: AudioStream
 ## Loops while walking on the floor; stops when standing still, airborne or dashing.
 @export var sfx_walk: AudioStream
+## Played once each time the player takes damage (not when the hit is ignored during invulnerability).
+@export var sfx_hurt: AudioStream
 @export_group("")
 
 # Slide collision: a shorter, wider rectangle that replaces the normal body shape while
@@ -315,12 +317,19 @@ func _update_aim_press_order() -> void:
 
 var _projectile_parent: Node
 
+## Ice Pillar mobility ability; created in _ready() and updated at the end of _physics_process().
+var ice_pillar_ability: IcePillarAbility
+
 func _ready():
 	# Registered in code (not saved in the scene) so the group survives scene re-saves.
 	add_to_group("player")
 	add_to_group("saveable")
 	_layout_slide_shapes()
 	set_slide_collision_active(false)
+	ice_pillar_ability = IcePillarAbility.new()
+	ice_pillar_ability.name = "IcePillarAbility"
+	add_child(ice_pillar_ability)
+	ice_pillar_ability.setup(self, normal_shape)
 	sprite.play("idle")
 	sprite.animation_finished.connect(_on_sprite_animation_finished)
 	_update_muzzle_position()
@@ -374,6 +383,7 @@ func _physics_process(delta):
 	move_and_slide()
 	_update_slide_after_move()
 	_update_ground_sfx()
+	ice_pillar_ability.physics_update()
 
 	# the wall check is skipped during the windup, since no dash movement has happened yet
 	if is_dashing and dash_windup_timer <= 0.0 and is_on_wall():
@@ -433,6 +443,17 @@ func _get_projectile_parent() -> Node:
 	if not is_instance_valid(_projectile_parent):
 		_projectile_parent = get_tree().get_first_node_in_group("projectiles")
 	return _projectile_parent if _projectile_parent != null else get_parent()
+
+
+## Where temporary world objects (Ice Pillars) go: the room-cleaned `projectiles` container.
+func get_temporary_object_parent() -> Node:
+	return _get_projectile_parent()
+
+
+## True when a mobility ability may start: not dead, in a sequence, dashing, sliding or in knockback.
+func can_use_mobility_ability() -> bool:
+	return not (_is_dead or _is_victory or _is_presenting or is_dashing \
+		or slide_state != SlideState.NONE or knockback_lock_timer > 0.0)
 
 
 func _spawn_projectile(scene: PackedScene) -> void:
@@ -688,6 +709,7 @@ func load_save_data(data: Dictionary) -> void:
 	missile_ammo = int(data.get("missile_ammo", missile_ammo))
 	charge_beam_unlocked = bool(data.get("charge_beam_unlocked", charge_beam_unlocked))
 	dash_unlocked = bool(data.get("dash_unlocked", dash_unlocked))
+	ice_pillar_ability.reset()
 
 
 func _try_fire_missile() -> void:
@@ -724,8 +746,7 @@ func handle_dash(delta):
 
 	# landing recharges the per-jump dashes; the cooldown timers keep running independently
 	if is_on_floor():
-		air_dash_used = false
-		down_dash_used = false
+		reset_dash()
 	elif is_dashing and not dash_is_downward:
 		# a ground dash that carries the player off a ledge counts as the air dash
 		air_dash_used = true
@@ -753,6 +774,13 @@ func handle_dash(delta):
 			_start_dash(true)
 	elif dash_cooldown_timer <= 0.0 and not air_dash_used:
 		_start_dash()
+
+
+## Recharges the per-jump dashes (horizontal air dash and downward dash). The dash cooldown timer is
+## left alone on purpose. Called on any floor contact, and by the Ice Pillar ability.
+func reset_dash() -> void:
+	air_dash_used = false
+	down_dash_used = false
 
 
 # Independent of the horizontal dash: once per airborne sequence, no cooldown.
@@ -1222,7 +1250,7 @@ func take_damage(amount: int, source = null) -> void:
 
 func _on_health_damaged(amount: int, new_health: int) -> void:
 	print("Player damaged:", amount, "->", new_health)
-	# potential place to trigger hurt animation/sound
+	_play_sfx(sfx_hurt)
 
 func is_dead() -> bool:
 	return _is_dead

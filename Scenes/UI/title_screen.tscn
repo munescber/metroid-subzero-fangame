@@ -1,6 +1,23 @@
 [gd_scene format=3 uid="uid://daotv0mj464hl"]
 
 [ext_resource type="Script" uid="uid://8h8nrm18yiy1" path="res://Scripts/UI/title_screen.gd" id="1_title"]
+[ext_resource type="Texture2D" uid="uid://cqli2xgctt15s" path="res://Backgrounds/TitleScreen/Title Screen Mashup.png" id="2_dnytt"]
+[ext_resource type="AudioStream" uid="uid://f7uwf02624nd" path="res://Audio/Music/sm_title_theme.wav" id="3_theme"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kyvdy"]
+atlas = ExtResource("2_dnytt")
+region = Rect2(0, 0, 256, 240)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bmb2s"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kyvdy")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [sub_resource type="Animation" id="Animation_blink"]
 resource_name = "blink"
@@ -14,7 +31,7 @@ tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.6),
 "transitions": PackedFloat32Array(1, 1),
-"update": 1,
+"update": 0,
 "values": [true, false]
 }
 
@@ -42,6 +59,7 @@ _data = {
 
 [node name="TitleScreen" type="Node2D" unique_id=240143114]
 script = ExtResource("1_title")
+music = ExtResource("3_theme")
 
 [node name="Fill" type="ColorRect" parent="." unique_id=500554268]
 offset_right = 256.0
@@ -53,6 +71,7 @@ color = Color(0, 0, 0, 1)
 centered = false
 
 [node name="AnimatedBackground" type="AnimatedSprite2D" parent="." unique_id=618964019]
+sprite_frames = SubResource("SpriteFrames_bmb2s")
 centered = false
 
 [node name="AtmosphericEffects" type="AnimatedSprite2D" parent="." unique_id=870243818]

@@ -14,10 +14,23 @@
 [ext_resource type="Resource" uid="uid://dkb7rju28vis2" path="res://Resources/Map/Rooms/redpillars.tres" id="11_redpillars"]
 [ext_resource type="Resource" uid="uid://dnnl2d265sb6c" path="res://Resources/Map/Rooms/southeast_saveroom.tres" id="12_southeast_saveroom"]
 [ext_resource type="Resource" uid="uid://c2xj48y2hp0dr" path="res://Resources/Map/Rooms/missiles_1.tres" id="13_southwest3_missiles"]
-[ext_resource type="Resource" path="res://Resources/Map/Rooms/walkmap.tres" id="14_walkmap"]
-[ext_resource type="Resource" path="res://Resources/Map/Rooms/getmap.tres" id="15_getmap"]
+[ext_resource type="Resource" uid="uid://bct0ypks3kcdr" path="res://Resources/Map/Rooms/walkmap.tres" id="14_walkmap"]
+[ext_resource type="Resource" uid="uid://c6nmgtcoe7qb" path="res://Resources/Map/Rooms/getmap.tres" id="15_getmap"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/bossroom.tres" id="mr_bossroom"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/chargebeam.tres" id="mr_chargebeam"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/dash.tres" id="mr_dash"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/energytank.tres" id="mr_energytank"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/gatedoor.tres" id="mr_gatedoor"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/hidden.tres" id="mr_hidden"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/junkyard.tres" id="mr_junkyard"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/platforms.tres" id="mr_platforms"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/saveroom_2.tres" id="mr_saveroom_2"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/saveroom_3.tres" id="mr_saveroom_3"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/spikes_2.tres" id="mr_spikes_2"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/staircase.tres" id="mr_staircase"]
+[ext_resource type="Resource" path="res://Resources/Map/Rooms/toboss.tres" id="mr_toboss"]
 
 [resource]
 script = ExtResource("1_script")
-rooms = Array[ExtResource("2_roomscript")]([ExtResource("3_start"), ExtResource("4_central"), ExtResource("5_spikes"), ExtResource("6_tunnels"), ExtResource("7_southwest2"), ExtResource("8_south"), ExtResource("9_southeast_gate"), ExtResource("10_southeast2"), ExtResource("11_redpillars"), ExtResource("12_southeast_saveroom"), ExtResource("13_southwest3_missiles"), ExtResource("14_walkmap"), ExtResource("15_getmap")])
+rooms = Array[ExtResource("2_roomscript")]([ExtResource("3_start"), ExtResource("4_central"), ExtResource("5_spikes"), ExtResource("6_tunnels"), ExtResource("7_southwest2"), ExtResource("8_south"), ExtResource("9_southeast_gate"), ExtResource("10_southeast2"), ExtResource("11_redpillars"), ExtResource("12_southeast_saveroom"), ExtResource("13_southwest3_missiles"), ExtResource("14_walkmap"), ExtResource("15_getmap"), ExtResource("mr_toboss"), ExtResource("mr_bossroom"), ExtResource("mr_chargebeam"), ExtResource("mr_gatedoor"), ExtResource("mr_energytank"), ExtResource("mr_saveroom_3"), ExtResource("mr_saveroom_2"), ExtResource("mr_junkyard"), ExtResource("mr_spikes_2"), ExtResource("mr_hidden"), ExtResource("mr_platforms"), ExtResource("mr_dash"), ExtResource("mr_staircase")])
 unexplored_icon = ExtResource("2_unexplored")

@@ -4,8 +4,8 @@ extends CharacterBody2D
 # Enemy Settings
 # ==================================================
 
-@export var max_health: int = 5
-@export var contact_damage: int = 1
+@export var max_health: int = 10
+@export var contact_damage: int = 10
 @export var debug_enabled: bool = false
 const SPEED := 30.0
 

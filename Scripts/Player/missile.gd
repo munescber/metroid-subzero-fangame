@@ -5,7 +5,7 @@ class_name Missile
 # Missile projectile: ramps from start_speed to max_speed, then explodes into a
 # radius damage zone on impact instead of dealing damage on direct contact.
 
-@export var damage: int = 5
+@export var damage: int = 20
 @export var start_speed: float = 120.0
 @export var max_speed: float = 180.0
 @export var acceleration_time: float = 0.6
