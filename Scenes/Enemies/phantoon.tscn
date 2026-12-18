@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://bpv5xgmfqxp2a" path="res://Spritesheets/phantoon.png" id="1_4r5wi"]
 [ext_resource type="Script" uid="uid://c3c0xff4hp2wj" path="res://Scripts/Common/health_component.gd" id="2_1a6kt"]
+[ext_resource type="AudioStream" uid="uid://co2msovwi15y0" path="res://Audio/SFX/Enemies/phantoon_fire.wav" id="2_w582f"]
+[ext_resource type="AudioStream" uid="uid://cexuwlvd6pt1t" path="res://Audio/SFX/Enemies/phantoon_scream.wav" id="3_0sw3h"]
 [ext_resource type="Script" uid="uid://cjlps8ugi1jdq" path="res://Scripts/Common/hurtbox.gd" id="3_hurtbox"]
 [ext_resource type="Script" uid="uid://dis5epw6hpsgu" path="res://Scripts/Common/hitbox.gd" id="4_hitbox"]
 [ext_resource type="Script" uid="uid://iktbh6r71vei" path="res://Scripts/Enemies/phantoon.gd" id="script_phantoon"]
@@ -45,7 +47,7 @@ radius = 5.0
 scale = Vector2(2, 2)
 collision_layer = 4
 script = ExtResource("script_phantoon")
-max_health = 150
+max_health = 400
 orbit_speed = 1.25
 pause_duration = 1.5
 dash_speed = 150.0
@@ -53,6 +55,8 @@ show_dash_marker = false
 burst_hold_duration = 0.4
 bounce_horizontal_drift = 10.0
 bounce_release_delay = 0.2
+fire_sfx = ExtResource("2_w582f")
+scream_sfx = ExtResource("3_0sw3h")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1968815399]
 sprite_frames = SubResource("SpriteFrames_aavg1")

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dnyr365kh01aq"
+path="res://.godot/imported/Super Metroid Music - Kraid Crocomire Phantoon Boss Theme.wav-bd65ab0228c731d914c4eee426e7698c.sample"
+
+[deps]
+
+source_file="res://Audio/Music/Super Metroid Music - Kraid Crocomire Phantoon Boss Theme.wav"
+dest_files=["res://.godot/imported/Super Metroid Music - Kraid Crocomire Phantoon Boss Theme.wav-bd65ab0228c731d914c4eee426e7698c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

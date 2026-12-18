@@ -22,6 +22,10 @@ enum Confirm { CANCEL, NEW_GAME }
 ## Where START GAME begins.
 @export_file("*.tscn") var new_game_scene: String = SaveManager.NEW_GAME_SCENE
 
+## Menu music. Assign the same track as the title screen so it does not restart between them.
+@export var music: AudioStream
+@export var music_volume_db: float = 0.0
+
 @onready var _options_box: Control = $MenuCenter
 @onready var _confirm_box: Control = $ConfirmCenter
 @onready var _option_labels: Array[Label] = [
@@ -40,6 +44,7 @@ var _continue_available: bool = false
 
 func _ready() -> void:
 	add_to_group(SaveManager.MENU_SCREEN_GROUP)
+	AudioManager.play_music(music, music_volume_db)
 	for label in _option_labels + _confirm_labels:
 		label.set_meta(&"base_text", label.text)
 	_continue_available = SaveManager.has_save()

@@ -8,7 +8,7 @@ class_name SpikeHazard
 ## Resize with `size` in the inspector; the zone is centered on this node.
 ## The editor-only outline is not drawn in game.
 
-@export var damage: int = 1
+@export var damage: int = 10
 @export var size: Vector2 = Vector2(16, 16):
 	set(value):
 		size = value.max(Vector2.ONE)

@@ -4,7 +4,7 @@ class_name RadialProjectile
 
 const LIFETIME = 2.0
 
-@export var damage: int = 1
+@export var damage: int = 15
 ## Drop override for when the player shoots this projectile down. Empty uses a table with
 ## DEFAULT_DROP_CHANCE (lower than the enemy default, since a burst fires several at once).
 @export var drop_table: DropTable

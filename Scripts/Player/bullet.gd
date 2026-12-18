@@ -6,8 +6,11 @@ class_name Bullet
 # can tune them from their own scene.
 @export var speed: float = 140.0
 @export var lifetime: float = 3.0
-@export var damage: int = 1
+@export var damage: int = 5
 @export var one_shot: bool = true
+# Targets with `beam_immune = true` (e.g. Phantoon) shrug this shot off unless it pierces armor.
+# The charge beam sets this in its scene.
+@export var pierces_armor: bool = false
 # Visual-only effect spawned on impact. impact_animation picks which animation of
 # the effect scene plays, so each beam can have its own look from one shared scene.
 @export var impact_effect_scene: PackedScene = preload("res://Scenes/Effects/beam_impact.tscn")
@@ -70,6 +73,21 @@ func _spawn_impact(at_position: Vector2) -> void:
 	effect.global_position = at_position
 	effect.global_rotation = global_rotation
 
+# True when the target (or the entity owning a hurtbox) is beam_immune and this shot can't pierce it.
+func _is_deflected(target: Node) -> bool:
+	if pierces_armor or target == null:
+		return false
+	for node in [target, target.get_parent()]:
+		if node != null and node.get("beam_immune") == true:
+			return true
+	return false
+
+# Shot is absorbed without damage; the impact effect is the player's feedback.
+func _deflect() -> void:
+	_spawn_impact(global_position)
+	if one_shot:
+		queue_free()
+
 func _on_hit(collider: Variant, hit_position: Vector2 = global_position) -> void:
 	if collider == shooter:
 		return
@@ -77,6 +95,9 @@ func _on_hit(collider: Variant, hit_position: Vector2 = global_position) -> void
 	_spawn_impact(hit_position)
 
 	if collider is Node:
+		if _is_deflected(collider):
+			queue_free()
+			return
 		if collider.has_node("Hurtbox"):
 			var hurtbox = collider.get_node("Hurtbox")
 			if hurtbox and hurtbox.has_method("receive_hit"):
@@ -95,6 +116,9 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	if area and area.get_parent() == shooter:
 		return
+	if area and (area.has_method("receive_hit") or area.has_method("take_damage")) and _is_deflected(area):
+		_deflect()
+		return
 	if area and area.has_method("receive_hit"):
 		area.call("receive_hit", damage, shooter)
 		_spawn_impact(global_position)
@@ -110,6 +134,9 @@ func _on_area_entered(area: Area2D) -> void:
 
 func _on_body_entered(body: Node) -> void:
 	if body == shooter:
+		return
+	if body and _is_deflected(body):
+		_deflect()
 		return
 	if body and body.has_node("Hurtbox"):
 		var hurtbox = body.get_node("Hurtbox")

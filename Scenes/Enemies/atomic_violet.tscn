@@ -80,7 +80,7 @@ attack_cooldown = 4.0
 charge_duration = 1.0
 projectile_scene = ExtResource("3_p756l")
 projectile_speed = 150.0
-projectile_damage = 5
+projectile_damage = 20
 projectile_lifetime = 5.0
 sfx_charge_loop = ExtResource("4_s81va")
 sfx_shoot = ExtResource("5_l405l")
@@ -101,7 +101,7 @@ visible = false
 collision_layer = 8
 collision_mask = 16
 script = ExtResource("2_hitbox")
-damage = 2
+damage = 10
 one_shot = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactDamage" unique_id=225368018]

@@ -8,7 +8,7 @@ class_name BouncingFireball
 const LIFETIME = 3000.0
 const MAX_BOUNCES = 5
 
-@export var damage: int = 1
+@export var damage: int = 15
 @export var max_speed: float = 200.0
 ## Drop override for when the player shoots this fireball down. Empty uses a table with
 ## DEFAULT_DROP_CHANCE (lower than the enemy default, since several fireballs spawn at once).

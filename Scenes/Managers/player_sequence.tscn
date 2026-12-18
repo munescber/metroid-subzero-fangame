@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dstoiknq8otiv"]
+
+[ext_resource type="Script" uid="uid://diqla263yr8gc" path="res://Scripts/Managers/player_sequence.gd" id="1_seq"]
+[ext_resource type="AudioStream" uid="uid://bjogmjpv786we" path="res://Audio/Music/Metroid NES Music - Game Start.wav" id="2_ck1fh"]
+
+[node name="PlayerSequence" type="Node" unique_id=233834840]
+script = ExtResource("1_seq")
+start_stream = ExtResource("2_ck1fh")
+continue_stream = ExtResource("2_ck1fh")

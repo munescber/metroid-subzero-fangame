@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MapRoomData" format=3 uid="uid://da1ubmq1jeyts"]
+
+[ext_resource type="Texture2D" uid="uid://c02rdwa04k0tc" path="res://Resources/Map/Icons/tile_bigroom_0.tres" id="1_ckgbv"]
+[ext_resource type="Script" uid="uid://dmluw87r61h2k" path="res://Scripts/Levels/map_room_data.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bh43kr3r7mk0j" path="res://Resources/Map/Icons/tile_bigroom_1.tres" id="2_1tevs"]
+[ext_resource type="Texture2D" uid="uid://dfjejbf2liysx" path="res://Resources/Map/Icons/tile_bigroom_2.tres" id="3_mpvmn"]
+[ext_resource type="Texture2D" uid="uid://jebxgqqphqnr" path="res://Resources/Map/Icons/tile_bigroom_3.tres" id="4_bbfmx"]
+
+[resource]
+script = ExtResource("1_script")
+level_id = &"wrecked_ship"
+room_id = &"junkyard"
+map_position = Vector2i(8, 0)
+size = Vector2i(2, 2)
+icons = Array[Texture2D]([ExtResource("1_ckgbv"), ExtResource("2_1tevs"), ExtResource("3_mpvmn"), ExtResource("4_bbfmx")])

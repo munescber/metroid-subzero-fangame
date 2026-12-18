@@ -25,6 +25,11 @@ class_name Pickup
 @export var pickup_sound: AudioStream
 ## Audio bus the pickup sound plays on.
 @export var pickup_bus: StringName = &"SFX"
+## Play the pickup sound as music instead of an effect: the level music is silenced while it plays and
+## carries on from where it was afterwards (AudioManager.play_jingle). `pickup_bus` is ignored then.
+@export var play_as_music: bool = false
+## How far the level music is lowered while the pickup music plays (-80 = silent).
+@export var music_duck_db: float = -80.0
 
 ## Whether the player's charge beam pulls this item in. Off by default; refills
 ## and health turn it on, progression items (expansions) stay put.
@@ -94,6 +99,9 @@ func _try_collect(_body: Node) -> bool:
 
 ## Plays pickup_sound at the pickup's position through the AudioManager, on `pickup_bus`.
 func _play_pickup_sound() -> void:
+	if play_as_music:
+		AudioManager.play_jingle(pickup_sound, 0.0, music_duck_db)
+		return
 	AudioManager.play_sfx_2d(pickup_sound, global_position, 0.0, 1.0, pickup_bus)
 
 ## Shows a pausing notification that the player closes with any key, using this item's sprite as

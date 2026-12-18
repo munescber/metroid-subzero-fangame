@@ -22,6 +22,10 @@ const SKIP_SPEED := 1000.0
 ## shows it already finished.
 static var intro_played: bool = false
 
+## Title music. Assign the same track on the main menu so it keeps playing across both screens.
+@export var music: AudioStream
+@export var music_volume_db: float = 0.0
+
 @onready var _animation_player: AnimationPlayer = $AnimationPlayer
 @onready var _prompt: Label = $PressAnyKeyLabel
 
@@ -30,6 +34,7 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	add_to_group(SaveManager.MENU_SCREEN_GROUP)
+	AudioManager.play_music(music, music_volume_db)
 	_prompt.visible = false
 	if not _animation_player.has_animation(INTRO):
 		_show_prompt()

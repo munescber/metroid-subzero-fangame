@@ -1033,7 +1033,6 @@ position = Vector2(41, -3)
 [node name="Phantoon" parent="Enemies" unique_id=1314953276 instance=ExtResource("4_sjwyd")]
 position = Vector2(473, -122)
 orbit_radius = 25.0
-max_health = 20
 
 [node name="Covern" parent="Enemies" unique_id=1365786692 instance=ExtResource("5_dv0up")]
 position = Vector2(243, -86)

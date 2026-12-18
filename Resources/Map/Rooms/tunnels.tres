@@ -1,11 +1,17 @@
 [gd_resource type="Resource" script_class="MapRoomData" format=3 uid="uid://bxjajxcsike5a"]
 
+[ext_resource type="Texture2D" uid="uid://c02rdwa04k0tc" path="res://Resources/Map/Icons/tile_bigroom_0.tres" id="1_0tcj7"]
 [ext_resource type="Script" uid="uid://dmluw87r61h2k" path="res://Scripts/Levels/map_room_data.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://w5ddvoike1sj" path="res://Resources/Map/Icons/tile_door_horizontal_two_doors.tres" id="1_xqpny"]
+[ext_resource type="Texture2D" uid="uid://bh43kr3r7mk0j" path="res://Resources/Map/Icons/tile_bigroom_1.tres" id="2_sliud"]
+[ext_resource type="Texture2D" uid="uid://cw2qjxqb3a82g" path="res://Resources/Map/Icons/tile_door_left_4.tres" id="3_sliud"]
+[ext_resource type="Texture2D" uid="uid://b77rf55n6djb2" path="res://Resources/Map/Icons/tile_door_right_4.tres" id="4_j6q8d"]
+[ext_resource type="Texture2D" uid="uid://dfjejbf2liysx" path="res://Resources/Map/Icons/tile_bigroom_2.tres" id="4_lipu4"]
+[ext_resource type="Texture2D" uid="uid://jebxgqqphqnr" path="res://Resources/Map/Icons/tile_bigroom_3.tres" id="5_j6q8d"]
 
 [resource]
 script = ExtResource("1_script")
 level_id = &"wrecked_ship"
 room_id = &"tunnels"
-map_position = Vector2i(5, 0)
-icons = Array[Texture2D]([ExtResource("1_xqpny")])
+map_position = Vector2i(5, -1)
+size = Vector2i(2, 3)
+icons = Array[Texture2D]([ExtResource("1_0tcj7"), ExtResource("2_sliud"), ExtResource("3_sliud"), ExtResource("4_j6q8d"), ExtResource("4_lipu4"), ExtResource("5_j6q8d")])

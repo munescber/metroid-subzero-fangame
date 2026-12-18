@@ -14,30 +14,30 @@ extends Node
 ## A request nobody consumes (the scene switch failed) expires after QUEUE_TIMEOUT seconds.
 ##
 ## Assets (optional; missing ones are skipped with a warning, the timing still runs):
-##   Audio/Music/mission_start.ogg     full intro music (any format Godot imports: .ogg/.wav/.mp3)
-##   Audio/Music/mission_continue.ogg  short sting, ~1-2 s
+##   start_stream / continue_stream  assigned in the Inspector on Scenes/Managers/player_sequence.tscn
 ##   Player SpriteFrames animation "face_forward" (see Player.PRESENT_ANIM)
-## Or assign `start_stream` / `continue_stream` from code.
 
 signal sequence_started(type: int)
 signal sequence_finished(type: int)
 
 enum Type { MISSION_START, MISSION_CONTINUE }
 
-const START_STREAM_PATHS: PackedStringArray = [
-	"res://Audio/Music/mission_start.ogg", "res://Audio/Music/mission_start.wav", "res://Audio/Music/mission_start.mp3"]
-const CONTINUE_STREAM_PATHS: PackedStringArray = [
-	"res://Audio/Music/mission_continue.ogg", "res://Audio/Music/mission_continue.wav", "res://Audio/Music/mission_continue.mp3"]
-
+## Assigned in the Inspector on Scenes/Managers/player_sequence.tscn (the autoload's scene). Leave empty to
+## skip the cue; the timing still runs.
+@export_group("Audio")
+## Full intro music, played over the level music for a new game, Continue or a loaded save.
+@export var start_stream: AudioStream
+## Short sting after dying and respawning at the save point.
+@export var continue_stream: AudioStream
+@export var start_volume_db: float = 0.0
+@export var continue_volume_db: float = 0.0
+@export_group("Timing")
 ## Seconds the start pose is held when there is no intro cue (with a cue: its length, at least start_min_seconds).
-var start_fallback_seconds: float = 3.0
-var start_min_seconds: float = 1.5
+@export var start_fallback_seconds: float = 3.0
+@export var start_min_seconds: float = 1.5
 ## The continue pose is brief by design, whatever the sting's length.
-var continue_seconds: float = 1.5
+@export var continue_seconds: float = 1.5
 const QUEUE_TIMEOUT := 8.0
-
-var start_stream: AudioStream
-var continue_stream: AudioStream
 
 var _token: int = 0
 var _player: Node = null
@@ -45,8 +45,6 @@ var _type: int = -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	start_stream = _load_first(START_STREAM_PATHS)
-	continue_stream = _load_first(CONTINUE_STREAM_PATHS)
 
 ## True while a presentation is on screen.
 func is_playing() -> bool:
@@ -114,15 +112,9 @@ func _play(type: Type, token: int, player: Node) -> void:
 	sequence_finished.emit(finished_type)
 
 func _start_cue() -> float:
-	var length := AudioManager.play_jingle(start_stream)
+	var length := AudioManager.play_jingle(start_stream, start_volume_db)
 	return maxf(length, start_min_seconds) if start_stream != null else start_fallback_seconds
 
 func _continue_cue() -> float:
-	AudioManager.play_jingle(continue_stream)
+	AudioManager.play_jingle(continue_stream, continue_volume_db)
 	return continue_seconds
-
-func _load_first(paths: PackedStringArray) -> AudioStream:
-	for path in paths:
-		if ResourceLoader.exists(path):
-			return load(path) as AudioStream
-	return null

@@ -14,8 +14,8 @@ enum State {
 
 var current_state: State = State.IDLE
 
-@export var max_health: int = 10
-@export var contact_damage: int = 2
+@export var max_health: int = 20
+@export var contact_damage: int = 10
 @export var death_duration: float = 0.5
 ## Optional drop override; empty uses the default DropManager table.
 @export var drop_table: DropTable
@@ -30,7 +30,7 @@ var current_state: State = State.IDLE
 @export var charge_duration: float = 0.8
 @export var projectile_scene: PackedScene
 @export var projectile_speed: float = 180.0
-@export var projectile_damage: int = 3
+@export var projectile_damage: int = 20
 @export var projectile_lifetime: float = 2.5
 
 @export_category("Visual")

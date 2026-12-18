@@ -90,7 +90,8 @@ collision_layer = 8
 script = ExtResource("1_beam")
 speed = 160.0
 lifetime = 5.0
-damage = 3
+damage = 15
+pierces_armor = true
 impact_animation = &"impact_charge"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=295681891]

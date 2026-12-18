@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://bh43kr3r7mk0j"]
+
+[ext_resource type="Texture2D" uid="uid://j4g7xplb7klh" path="res://Tilesets/Maps/wrecked_ship_map_tiles.png" id="1_xs246"]
+
+[resource]
+atlas = ExtResource("1_xs246")
+region = Rect2(8, 32, 8, 8)

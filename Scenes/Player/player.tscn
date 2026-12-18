@@ -3,11 +3,8 @@
 [ext_resource type="Script" uid="uid://crgc76ccyqceh" path="res://Scripts/Player/player_rundas.gd" id="1_6t2vb"]
 [ext_resource type="AudioStream" uid="uid://myxo8jq31icp" path="res://Audio/SFX/Player/beam_bullet.wav" id="2_h8ma5"]
 [ext_resource type="AudioStream" uid="uid://b1rfp0u8x6kim" path="res://Audio/SFX/Player/charge_beam.wav" id="3_eksi1"]
-[ext_resource type="Texture2D" uid="uid://cpsb2035wakny" path="res://Spritesheets/Rundas/rundas_dash.png" id="3_jlvik"]
 [ext_resource type="Script" uid="uid://cjlps8ugi1jdq" path="res://Scripts/Common/hurtbox.gd" id="4_hurtbox"]
-[ext_resource type="Texture2D" uid="uid://dywn2v8xcaet5" path="res://Spritesheets/Rundas/rundas_hurt.png" id="4_jhyir"]
 [ext_resource type="AudioStream" uid="uid://dkqrd73we1jgj" path="res://Audio/SFX/Player/charge_beam_impact.wav" id="4_jincj"]
-[ext_resource type="Texture2D" uid="uid://4i2b1j16jrej" path="res://Spritesheets/Rundas/rundas_idle_2_2.png" id="5_0u5uq"]
 [ext_resource type="Texture2D" uid="uid://p3ycmh3urcty" path="res://Spritesheets/beams.png" id="5_beams"]
 [ext_resource type="AudioStream" uid="uid://ppi1rehj25jq" path="res://Scenes/Player/jump.wav" id="5_qr1w5"]
 [ext_resource type="AudioStream" uid="uid://dsftf1wlodsjm" path="res://Audio/SFX/Player/missile.wav" id="5_rqdc0"]
@@ -24,8 +21,11 @@
 [ext_resource type="Texture2D" uid="uid://latjutj7ek3h" path="res://Spritesheets/Rundas/rundas_walk_aim_up.png" id="10_74mp2"]
 [ext_resource type="Texture2D" uid="uid://gm81assjdtv4" path="res://Spritesheets/Rundas/rundas_jump_aim_diagonal_up.png" id="11_7g0yx"]
 [ext_resource type="PackedScene" uid="uid://bl5a5h58kkgws" path="res://Scenes/UI/hud.tscn" id="11_hud"]
+[ext_resource type="Texture2D" uid="uid://bf755oakaodrm" path="res://Spritesheets/Rundas/rundas_dash_v2.png" id="11_ur3l4"]
 [ext_resource type="Texture2D" uid="uid://cjajph1sikmwa" path="res://Spritesheets/Rundas/rundas_faceforward.png" id="12_bmb2s"]
 [ext_resource type="Texture2D" uid="uid://b3de2euyasb77" path="res://Spritesheets/Rundas/rundas_walk_aim_diagonal_up.png" id="12_dey5f"]
+[ext_resource type="Texture2D" uid="uid://bnn6d7trv376i" path="res://Spritesheets/Rundas/rundas_hurt_v2.png" id="14_bmb2s"]
+[ext_resource type="Texture2D" uid="uid://mppo6gjuemxf" path="res://Spritesheets/Rundas/rundas_idle_v2.png" id="15_bmb2s"]
 [ext_resource type="Texture2D" uid="uid://dm7hf3cwg0eeh" path="res://Spritesheets/Rundas/rundas_slide.png" id="20_ythyg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kymcg"]
@@ -38,28 +38,32 @@ size = Vector2(22, 10)
 atlas = ExtResource("5_beams")
 region = Rect2(0, 24, 8, 8)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_gk6dx"]
-atlas = ExtResource("3_jlvik")
+[sub_resource type="AtlasTexture" id="AtlasTexture_8d028"]
+atlas = ExtResource("11_ur3l4")
+region = Rect2(0, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmb2s"]
+atlas = ExtResource("11_ur3l4")
 region = Rect2(0, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_j6uq4"]
 atlas = ExtResource("12_bmb2s")
 region = Rect2(0, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_bmb2s"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_gyc8k"]
 atlas = ExtResource("6_gk6dx")
-region = Rect2(0, 0, 16, 32)
+region = Rect2(16, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ur3l4"]
-atlas = ExtResource("4_jhyir")
+atlas = ExtResource("14_bmb2s")
 region = Rect2(0, 0, 16, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_hnuln"]
-atlas = ExtResource("5_0u5uq")
+[sub_resource type="AtlasTexture" id="AtlasTexture_po18e"]
+atlas = ExtResource("15_bmb2s")
 region = Rect2(0, 0, 16, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_aqm4k"]
-atlas = ExtResource("5_0u5uq")
+[sub_resource type="AtlasTexture" id="AtlasTexture_v37cr"]
+atlas = ExtResource("15_bmb2s")
 region = Rect2(16, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ei2r2"]
@@ -70,9 +74,9 @@ region = Rect2(0, 0, 16, 32)
 atlas = ExtResource("7_jhyir")
 region = Rect2(0, 0, 16, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ythyg"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_0liok"]
 atlas = ExtResource("6_gk6dx")
-region = Rect2(0, 0, 16, 32)
+region = Rect2(16, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ixrbb"]
 atlas = ExtResource("11_7g0yx")
@@ -88,7 +92,7 @@ region = Rect2(0, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_h5u0x"]
 atlas = ExtResource("20_ythyg")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2ahak"]
 atlas = ExtResource("9_oikmp")
@@ -182,7 +186,7 @@ region = Rect2(32, 32, 16, 32)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_gk6dx")
+"texture": SubResource("AtlasTexture_8d028")
 }],
 "loop": 0,
 "name": &"dash",
@@ -190,7 +194,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_gk6dx")
+"texture": SubResource("AtlasTexture_bmb2s")
 }],
 "loop": 0,
 "name": &"dash_downward",
@@ -206,7 +210,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_bmb2s")
+"texture": SubResource("AtlasTexture_gyc8k")
 }],
 "loop": 0,
 "name": &"fall",
@@ -222,10 +226,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hnuln")
+"texture": SubResource("AtlasTexture_po18e")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_aqm4k")
+"texture": SubResource("AtlasTexture_v37cr")
 }],
 "loop": 1,
 "name": &"idle",
@@ -249,7 +253,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ythyg")
+"texture": SubResource("AtlasTexture_0liok")
 }],
 "loop": 1,
 "name": &"jump",
@@ -380,6 +384,7 @@ size = Vector2(22, 10)
 [node name="player_rundas" type="CharacterBody2D" unique_id=437530251]
 position = Vector2(1, 0)
 collision_layer = 2
+collision_mask = 33
 script = ExtResource("1_6t2vb")
 apex_gravity_multiplier = 0.7
 sfx_bullet = ExtResource("2_h8ma5")
@@ -431,7 +436,7 @@ position = Vector2(11, 9)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=181990051]
 sprite_frames = SubResource("SpriteFrames_6ce0r")
-animation = &"face_forward"
+animation = &"hurt"
 autoplay = "idle"
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=981234567]

@@ -24,8 +24,8 @@ var current_state: State = State.FLOATING
 @export var enable_wandering: bool = true
 @export var enable_electric_field: bool = true
 
-@export var max_health: int = 10
-@export var contact_damage: int = 2
+@export var max_health: int = 20
+@export var contact_damage: int = 10
 @onready var health_comp: HealthComponent = $HealthComponent
 
 # ==============================================================================
@@ -68,12 +68,13 @@ var player_detected: bool = false
 @export var electric_charge_duration: float = 1.5
 @export var electric_field_duration: float = 2.0
 @export var electric_field_radius: float = 24.0
-@export var electric_field_damage: int = 5
+@export var electric_field_damage: int = 20
 @export var electric_field_damage_tick: float = 0.1  # how often the field re-checks for player damage
 @export var electric_field_cooldown: float = 1.5
 
 var electric_field_interval_timer: float = 0.0
 var electric_field_damage_tick_timer: float = 0.0
+var _field_hit_landed: bool = false  # the field hits once per activation (charge + active), not every tick
 var electric_charge_timer: float = 0.0
 var electric_field_timer: float = 0.0
 var electric_cooldown_timer: float = 0.0
@@ -391,6 +392,8 @@ func _current_field_radius() -> float:
 # (so a stationary player would never be hit), but querying 60x/sec is wasted work and log spam
 # once the player's own invulnerability window is already blocking repeat hits.
 func _tick_field_damage(delta: float) -> void:
+	if _field_hit_landed:
+		return
 	electric_field_damage_tick_timer -= delta
 	if electric_field_damage_tick_timer <= 0.0:
 		electric_field_damage_tick_timer = electric_field_damage_tick
@@ -412,7 +415,9 @@ func _apply_electric_field_damage() -> void:
 		var area: Area2D = result.get("collider")
 		if area == null:
 			continue
-		_try_hit_player_area(area)
+		if _try_hit_player_area(area):
+			_field_hit_landed = true
+			return
 
 func _try_hit_player_area(area: Area2D) -> bool:
 	var area_parent: Node = area.get_parent()
@@ -512,6 +517,7 @@ func _transition_to_state(new_state: State) -> void:
 		State.ELECTRIC_CHARGING:
 			electric_charge_timer = 0.0
 			electric_field_damage_tick_timer = 0.0
+			_field_hit_landed = false
 			current_velocity = Vector2.ZERO
 			# Monitoring starts with the growing field so it can spike-hit the player on entry
 			electric_field_area.set_deferred("monitoring", true)
