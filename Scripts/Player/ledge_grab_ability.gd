@@ -12,8 +12,10 @@ class_name LedgeGrabAbility
 ## Detection uses physics queries, no nodes. All offsets are measured from the standing body shape:
 ## 1. a horizontal ray at hand height finds the wall face on the pushed side (vertical normals only),
 ## 2. a downward ray just inside the wall finds the ledge top (flat surfaces only),
-## 3. the top must lie within [reach_above, reach_below] of the top of the head,
-## 4. the hang spot, the standing spot on top and the way between them must be free of solids,
+## 3. the top must lie within [reach_above, reach_below] of the top of the head (also anywhere the head
+##    passed since the last frame, so a fast fall cannot skip the window),
+## 4. the hang spot, the standing spot on top and the way between them must be free of solids, and the
+##    feet must not be on the ground while hanging (min_feet_clearance),
 ## 5. the collider must be grabbable: AnimatableBody2D (moving platforms) never is, and a
 ##    `ledge_grabbable` property or metadata set to false on the collider or its parent opts it out.
 ## Anything without that flag (tiles, plain StaticBody2D) is grabbable. See Docs/player_logic/POWER_GRIP_LOGIC.md.
@@ -44,6 +46,8 @@ const TOP_PROBE_INSET := 1.0
 const BLOCK_CLEAR_MARGIN := 6.0
 ## Seconds a finished dash still counts as "moving toward the wall" for the grab.
 const DASH_DIRECTION_MEMORY := 0.1
+## Largest per-frame head movement (px) used to widen the window; guards against teleports.
+const MAX_SWEEP := 16.0
 
 const ANIM_GRAB := &"ledge_grab"
 const ANIM_HANG := &"ledge_hang"
@@ -51,9 +55,15 @@ const ANIM_CLIMB := &"ledge_climb"
 
 @export_group("Detection")
 ## Px a ledge top may be above the top of the head (reaching up) and still be caught.
-@export var reach_above: float = 8.0
+@export var reach_above: float = 5.0
 ## Px a ledge top may be below the top of the head (already partly over it) and still be caught.
-@export var reach_below: float = 8.0
+@export var reach_below: float = 6.0
+## Minimum downward speed (px/s) to catch a ledge: the hands catch the edge on the way down, not while
+## floating at the top of a jump. A dash ignores it. 0 allows grabbing at the apex.
+@export var min_fall_speed: float = 20.0
+## Px of free space needed under the feet while hanging. Refuses a hang with the feet on the ground, which
+## looks like standing (ledges up to 2 tiles high). 0 turns the rule off.
+@export var min_feet_clearance: float = 6.0
 ## Px beyond the body's side where a wall still counts as in reach.
 @export var wall_reach: float = 3.0
 ## Px between the body and the wall, hanging and standing. Must exceed the physics safe margin.
@@ -62,8 +72,8 @@ const ANIM_CLIMB := &"ledge_climb"
 ## Px from the body origin up to the ledge top while hanging. Match it to the row where the hands touch
 ## the ledge in the ledge_hang art.
 @export var hang_hand_offset: float = 14.0
-## Seconds the body takes to slide from where it caught the ledge to the hang spot.
-@export var snap_duration: float = 0.06
+## Seconds the body takes to ease from where it caught the ledge to the hang spot.
+@export var snap_duration: float = 0.08
 @export_group("Climb")
 ## Climb length in seconds when the SpriteFrames has no ledge_climb animation (otherwise its length is used).
 @export var climb_duration: float = 0.45
@@ -95,7 +105,8 @@ var _has_blocked_ledge: bool = false
 var _blocked_ledge := Vector2.ZERO
 var _recent_dash_direction: float = 0.0
 var _recent_dash_timer: float = 0.0
-
+var _has_previous_head: bool = false
+var _previous_head_y: float = 0.0
 
 func _ready() -> void:
 	# driven by the player, never on its own
@@ -118,6 +129,7 @@ func reset() -> void:
 	state = State.NONE
 	_cooldown = 0.0
 	_has_blocked_ledge = false
+	_has_previous_head = false
 	_recent_dash_timer = 0.0
 
 
@@ -183,7 +195,8 @@ func _update_hanging(delta: float) -> void:
 	if _snap_elapsed < snap_duration:
 		_snap_elapsed += delta
 		var t := clampf(_snap_elapsed / snap_duration, 0.0, 1.0)
-		_player.global_position = _snap_start.lerp(_hang_origin, t).round()
+		var eased := 1.0 - (1.0 - t) * (1.0 - t)
+		_player.global_position = _snap_start.lerp(_hang_origin, eased).round()
 		return
 
 	if Input.is_action_just_pressed("jump"):
@@ -239,7 +252,16 @@ func _finish_climb() -> void:
 
 ## Call right after the player's move_and_slide().
 func detect_after_move() -> void:
-	if _player == null or state != State.NONE:
+	if _player == null:
+		return
+	# how far the head moved down since the last frame: the window follows it so a fast fall cannot skip it
+	var head_y: float = _body_shape.global_position.y - _body_half_size().y
+	var sweep := 0.0
+	if _has_previous_head:
+		sweep = clampf(head_y - _previous_head_y, 0.0, MAX_SWEEP)
+	_has_previous_head = state == State.NONE and not _player.is_on_floor()
+	_previous_head_y = head_y
+	if state != State.NONE:
 		return
 	_update_blocked_ledge()
 	if not _can_try_grab():
@@ -247,7 +269,7 @@ func detect_after_move() -> void:
 	var direction := _get_grab_direction()
 	if direction == 0.0:
 		return
-	var found := _find_ledge(direction)
+	var found := _find_ledge(direction, sweep)
 	if found.is_empty():
 		return
 	_grab(direction, found)
@@ -261,8 +283,8 @@ func _can_try_grab() -> bool:
 	if _player.is_dashing:
 		# the downward dash and the windup (the player hangs still before the burst) never grab
 		return not _player.dash_is_downward and _player.dash_windup_timer <= 0.0
-	# rising fast: the jump would clear the ledge; only the apex and falling can catch it
-	return _player.velocity.y >= -_player.apex_velocity_threshold
+	# the hands catch the edge on the way down; rising or floating at the apex never grabs
+	return _player.velocity.y >= min_fall_speed
 
 
 # Which side the player is going for: the dash direction, else the held direction (which also sets the
@@ -301,10 +323,12 @@ func _grab(direction: float, found: Dictionary) -> void:
 
 ## Returns {"ledge", "hang", "stand"} (positions of the ledge corner and the player origin when hanging and
 ## when standing on top), or an empty dictionary when there is no valid ledge on side `direction`.
-func _find_ledge(direction: float) -> Dictionary:
+## `sweep` is how far the head moved down this frame (the window reaches that much further up).
+func _find_ledge(direction: float, sweep: float) -> Dictionary:
 	var half := _body_half_size()
 	var center: Vector2 = _body_shape.global_position
 	var head_y := center.y - half.y
+	var window_top := head_y - sweep - reach_above
 	var space: PhysicsDirectSpaceState2D = _player.get_world_2d().direct_space_state
 
 	# 1. wall face, probed low enough that any ledge within the window has wall below it
@@ -316,14 +340,14 @@ func _find_ledge(direction: float) -> Dictionary:
 	# 2. ledge top, straight down just inside the wall; it must start in free air
 	var wall_x: float = wall["position"].x
 	var probe_x := wall_x + direction * TOP_PROBE_INSET
-	var probe_from := Vector2(probe_x, head_y - reach_above - 2.0)
+	var probe_from := Vector2(probe_x, window_top - 2.0)
 	if not _point_is_free(space, probe_from):
 		return {}
 	var top := _ray(space, probe_from, Vector2(probe_x, head_y + reach_below + 1.0))
 	if top.is_empty() or top["normal"].y > -NORMAL_TOLERANCE or not _is_grabbable(top["collider"]):
 		return {}
 	var top_y: float = top["position"].y
-	if top_y < head_y - reach_above or top_y > head_y + reach_below:
+	if top_y < window_top or top_y > head_y + reach_below:
 		return {}
 	var ledge := Vector2(wall_x, top_y)
 	if _is_blocked(ledge):
@@ -338,6 +362,9 @@ func _find_ledge(direction: float) -> Dictionary:
 		return {}
 	if not _motion_is_clear(hang + offset, corner - hang) \
 			or not _motion_is_clear(corner + offset, stand - corner):
+		return {}
+	# hanging with the feet on the ground would look like standing, so there must be room under them
+	if not _has_feet_clearance(hang + offset, half):
 		return {}
 	# something to stand on under the landing spot (not just the lip of the corner)
 	var support := _ray(space, Vector2(stand.x, top_y - 2.0), Vector2(stand.x, top_y + 2.0))
@@ -414,6 +441,22 @@ func _motion_is_clear(center: Vector2, motion: Vector2) -> bool:
 	query.motion = motion
 	var result: PackedFloat32Array = _player.get_world_2d().direct_space_state.cast_motion(query)
 	return result.size() > 0 and result[0] >= 1.0
+
+
+# True when there is at least min_feet_clearance of free space right under the body shape at `center`
+# (the player's own collision mask, so an ice pillar counts as ground too).
+func _has_feet_clearance(center: Vector2, half: Vector2) -> bool:
+	if min_feet_clearance <= 0.0:
+		return true
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(maxf(half.x * 2.0 - QUERY_MARGIN * 2.0, 1.0), min_feet_clearance)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = rect
+	query.transform = Transform2D(0.0, center + Vector2(0.0, half.y + min_feet_clearance * 0.5))
+	query.collision_mask = _player.collision_mask
+	query.collide_with_areas = false
+	query.exclude = [_player.get_rid()]
+	return _player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func _shape_query(center: Vector2) -> PhysicsShapeQueryParameters2D:

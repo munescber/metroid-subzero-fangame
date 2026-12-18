@@ -35,8 +35,9 @@ when all of this holds:
 - Power Grip is unlocked, the regrab cooldown is over, the player is not on the floor or a ceiling.
 - The player is not dead, in a sequence, sliding, in knockback or showing the hurt pose
   (`can_start_ledge_grab()`).
-- The player is falling or near the apex (`velocity.y` above `-apex_velocity_threshold`). Rising fast
-  never grabs. During a dash, only a horizontal dash past its windup can grab.
+- The player is falling at least `min_fall_speed` (20 px/s): the hands catch the edge on the way down.
+  Rising or floating at the apex never grabs. During a dash, only a horizontal dash past its windup can
+  grab, and the fall speed does not matter.
 - A direction is held toward the ledge, or the player is dashing that way (a dash that ended within
   0.1 s still counts). Nothing held means no grab, so walking or falling past a ledge never catches it.
 
@@ -45,12 +46,18 @@ Then three queries against the World layer (layer 1) are made, measured from the
 1. A horizontal ray at hand height finds the wall face (vertical faces only).
 2. A downward ray just inside the wall finds the ledge top (flat tops only, so slopes never grab).
    It must start in free air.
-3. The top must be within `reach_above` (8 px) above or `reach_below` (8 px) below the top of the head.
+3. The top must be within `reach_above` (5 px) above or `reach_below` (6 px) below the top of the head,
+   or anywhere the head passed since the last frame, so a fast fall cannot skip the window.
 
 The grab is refused unless the hang spot, the standing spot on top of the platform and the way between
 them (up along the wall, then onto the platform) are free of solids, and there is ground under the
 standing spot. A tall wall with no ledge in the window, a ledge with less than 29 px of headroom and a
 lip with no platform behind it are all refused.
+
+It is also refused when the feet would be within `min_feet_clearance` (6 px) of the ground while
+hanging, because that would look like standing, not hanging. With the 29 px body this means ledges up to
+2 tiles (32 px) above the floor never grab (the player can simply jump onto them) and ledges of 3 tiles
+(48 px) or more always do. Set it to 0 to turn the rule off.
 
 Grabbable and non-grabbable geometry
 ------------------------------------
@@ -68,7 +75,7 @@ Everything on layer 1 is grabbable by default: tiles and plain `StaticBody2D`s. 
 Hanging
 -------
 - The player is placed on whole pixels, 1 px from the wall (`wall_gap`), with the ledge `hang_hand_offset`
-  (14 px) above the body origin. It slides there over `snap_duration` (0.06 s). Set `hang_hand_offset` to
+  (14 px) above the body origin. It eases there over `snap_duration` (0.08 s). Set `hang_hand_offset` to
   the pixel row where the hands touch the ledge in the `ledge_hang` art.
 - Velocity is zeroed every frame and gravity is skipped, so the player neither drifts nor slides.
 - The player faces the wall and cannot turn. The standing collision shape stays in use.
@@ -117,14 +124,16 @@ frame like `spin_jump` and `slide`.
 
 Tuning (exports on the ability node)
 ------------------------------------
-`reach_above`, `reach_below`, `wall_reach`, `wall_gap`, `hang_hand_offset`, `snap_duration`,
-`climb_duration`, `climb_rise_share`, `regrab_cooldown`, `debug_enabled` (prints grab, climb and release).
+`reach_above`, `reach_below`, `min_fall_speed`, `min_feet_clearance`, `wall_reach`, `wall_gap`,
+`hang_hand_offset`, `snap_duration`, `climb_duration`, `climb_rise_share`, `regrab_cooldown`,
+`debug_enabled` (prints grab, climb and release).
 
 Level design starting points (validate in the test room)
 --------------------------------------------------------
 - Platforms at least 16 px thick and 16 px wide, with at least 32 px clear above the ledge.
 - Plain jump reach is about 66 px, spin jump about 78 px. A ledge 5 tiles (80 px) above the takeoff
-  floor needs Power Grip.
+  floor needs Power Grip. Ledges of 2 tiles or less are never grabbed (see `min_feet_clearance`);
+  3 tiles and up are.
 - Dash + Power Grip: a gap of 5-6 tiles at the same height is comfortable; the theoretical maximum is
   about 7.5 tiles.
 - Do not put a hang spot inside a `SavePoint` area (`up` is its interact key too).
@@ -132,8 +141,9 @@ Level design starting points (validate in the test room)
 Testing
 -------
 `Scenes/Levels/test_power_grip.tscn` has the player with dash and Power Grip unlocked, two 5-tile
-ledges (left and right), a tall wall, a shelf with only 28 px of headroom and a shelf with
-`ledge_grabbable` off. There are no automated tests in the project.
+ledges (left and right), a tall wall, a shelf with only 28 px of headroom, a shelf with
+`ledge_grabbable` off and a 2-tile step on the far right that must never grab. There are no
+automated tests in the project.
 
 Files
 -----

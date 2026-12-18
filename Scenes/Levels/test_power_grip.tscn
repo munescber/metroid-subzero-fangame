@@ -14,6 +14,9 @@ size = Vector2(16, 320)
 [sub_resource type="RectangleShape2D" id="Rect_shelf"]
 size = Vector2(120, 16)
 
+[sub_resource type="RectangleShape2D" id="Rect_step"]
+size = Vector2(80, 32)
+
 [node name="TestPowerGrip" type="Node2D" unique_id=1354749632]
 
 [node name="Projectiles" type="Node2D" parent="." unique_id=638344033 groups=["projectiles"]]
@@ -110,6 +113,19 @@ offset_right = 60.0
 offset_bottom = 8.0
 color = Color(0.55, 0.25, 0.25, 1)
 
+[node name="LowStep" type="StaticBody2D" parent="."]
+position = Vector2(700, 184)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LowStep"]
+shape = SubResource("Rect_step")
+
+[node name="Visual" type="ColorRect" parent="LowStep"]
+offset_left = -40.0
+offset_top = -16.0
+offset_right = 40.0
+offset_bottom = 16.0
+color = Color(0.4, 0.4, 0.5, 1)
+
 [node name="Player" parent="." unique_id=190811766 instance=ExtResource("1_player")]
 position = Vector2(0, 184)
 dash_unlocked = true
@@ -128,4 +144,5 @@ text = "Power Grip test room
 A/D move, Space jump, K dash. While hanging: W climb, S drop, Space jump away
 Green blocks (5 tiles high): jump at them from either side to grab and climb
 Brown wall far right: no ledge, never grabs. Yellow shelf far left: only 28 px of
-room above it, never grabs. Red shelf far right: ledge_grabbable = false, never grabs"
+room above it, never grabs. Red shelf far right: ledge_grabbable = false, never grabs.
+Grey step far right (2 tiles high): never grabs, just jump onto it"
