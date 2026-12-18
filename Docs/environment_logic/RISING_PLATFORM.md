@@ -21,6 +21,12 @@ etc.) calls `activate()`. Fully decoupled from whatever triggers it.
   `BackgroundTileMapLayer`/draw-order setup described in
   [BACKGROUND_LAYERS.md](BACKGROUND_LAYERS.md).
 
+## Ledge grabbing
+
+`ledge_grabbable` (export on `RisingPlatform`, off by default) is for Power Grip. `Body` is an
+`AnimatableBody2D`, and moving bodies are never grabbable in this version, so the flag has no
+effect yet. See [POWER_GRIP_LOGIC.md](../player_logic/POWER_GRIP_LOGIC.md).
+
 ## Scene structure
 
 ```text

@@ -10,6 +10,8 @@ signal missiles_acquired
 signal charge_beam_acquired
 ## Emitted once, when the dash (dash, downward dash and slide) is first unlocked.
 signal dash_acquired
+## Emitted once, when Power Grip (automatic ledge grabbing) is first unlocked.
+signal power_grip_acquired
 ## Emitted once when health reaches zero, before the Game Over screen is shown.
 signal died
 
@@ -176,6 +178,14 @@ var dash_cooldown_timer: float = 0.0
 		dash_unlocked = value
 		if newly_unlocked:
 			dash_acquired.emit()
+## Whether Power Grip (automatic ledge grab, hang and climb) is unlocked at start
+## (set true to test without the pickup). See LedgeGrabAbility.
+@export var power_grip_unlocked: bool = false:
+	set(value):
+		var newly_unlocked := value and not power_grip_unlocked
+		power_grip_unlocked = value
+		if newly_unlocked:
+			power_grip_acquired.emit()
 var dash_remaining_distance: float = 0.0
 var dash_direction: float = 1.0
 var is_dashing: bool = false
@@ -319,6 +329,8 @@ var _projectile_parent: Node
 
 ## Ice Pillar mobility ability; created in _ready() and updated at the end of _physics_process().
 var ice_pillar_ability: IcePillarAbility
+## Power Grip mobility ability; created in _ready(). Driven from _physics_process() (see LedgeGrabAbility).
+var ledge_grab_ability: LedgeGrabAbility
 
 func _ready():
 	# Registered in code (not saved in the scene) so the group survives scene re-saves.
@@ -330,6 +342,10 @@ func _ready():
 	ice_pillar_ability.name = "IcePillarAbility"
 	add_child(ice_pillar_ability)
 	ice_pillar_ability.setup(self, normal_shape)
+	ledge_grab_ability = LedgeGrabAbility.new()
+	ledge_grab_ability.name = "LedgeGrabAbility"
+	add_child(ledge_grab_ability)
+	ledge_grab_ability.setup(self, normal_shape)
 	sprite.play("idle")
 	sprite.animation_finished.connect(_on_sprite_animation_finished)
 	_update_muzzle_position()
@@ -352,6 +368,7 @@ func _ready():
 # ==================================================
 
 func _physics_process(delta):
+	ledge_grab_ability.pre_update(delta)
 	apply_gravity(delta)
 	handle_slide(delta)
 	handle_jump()
@@ -361,7 +378,7 @@ func _physics_process(delta):
 	
 	if knockback_lock_timer > 0.0:
 		knockback_lock_timer -= delta
-	elif not is_dashing and slide_state == SlideState.NONE:
+	elif not is_dashing and slide_state == SlideState.NONE and not ledge_grab_ability.is_active():
 		handle_horizontal_movement()
 
 	hurt_timer = maxf(hurt_timer - delta, 0.0)
@@ -384,6 +401,8 @@ func _physics_process(delta):
 	_update_slide_after_move()
 	_update_ground_sfx()
 	ice_pillar_ability.physics_update()
+	# before the dash wall check below: a dash that reaches a wall can still turn into a ledge grab
+	ledge_grab_ability.detect_after_move()
 
 	# the wall check is skipped during the windup, since no dash movement has happened yet
 	if is_dashing and dash_windup_timer <= 0.0 and is_on_wall():
@@ -397,8 +416,8 @@ func handle_shoot(delta):
 	shoot_timer = max(shoot_timer - delta, 0.0)
 	missile_timer = max(missile_timer - delta, 0.0)
 
-	# no shooting or charging while sliding; a charge in progress is dropped
-	if slide_state != SlideState.NONE:
+	# no shooting or charging while sliding or hanging from a ledge; a charge in progress is dropped
+	if slide_state != SlideState.NONE or ledge_grab_ability.is_active():
 		if is_charging:
 			_reset_charge()
 		return
@@ -450,10 +469,42 @@ func get_temporary_object_parent() -> Node:
 	return _get_projectile_parent()
 
 
-## True when a mobility ability may start: not dead, in a sequence, dashing, sliding or in knockback.
+## True when a mobility ability may start: not dead, in a sequence, dashing, sliding, hanging from a
+## ledge or in knockback.
 func can_use_mobility_ability() -> bool:
 	return not (_is_dead or _is_victory or _is_presenting or is_dashing \
-		or slide_state != SlideState.NONE or knockback_lock_timer > 0.0)
+		or slide_state != SlideState.NONE or knockback_lock_timer > 0.0 \
+		or ledge_grab_ability.is_active())
+
+
+## True when Power Grip may catch a ledge now: not dead, in a sequence, sliding, in knockback or showing
+## the hurt pose. Dashing is allowed here; LedgeGrabAbility decides which dash phases may grab.
+func can_start_ledge_grab() -> bool:
+	return not (_is_dead or _is_victory or _is_presenting \
+		or slide_state != SlideState.NONE or knockback_lock_timer > 0.0 or hurt_timer > 0.0)
+
+
+## Called by LedgeGrabAbility when it catches a ledge on side `direction` (-1 left, +1 right).
+func on_ledge_grabbed(direction: float) -> void:
+	is_jump_rising = false
+	is_spin_jumping = false
+	velocity = Vector2.ZERO
+	sprite.flip_h = direction < 0.0
+	_update_muzzle_position()
+	if is_charging:
+		_reset_charge()
+
+
+## Ends an active dash without touching the cooldown (used when a dash turns into a ledge grab).
+func cancel_dash() -> void:
+	if is_dashing:
+		_end_dash()
+
+
+## Jump off a ledge: a normal (non-spin) jump, and it gives the air dash and downward dash back.
+func start_ledge_jump() -> void:
+	reset_dash()
+	_start_jump(false)
 
 
 func _spawn_projectile(scene: PackedScene) -> void:
@@ -634,6 +685,12 @@ func collect_dash() -> void:
 	print("Dash obtained")
 
 
+## Called by PowerGripPowerup. Unlocks automatic ledge grabbing.
+func collect_power_grip() -> void:
+	power_grip_unlocked = true
+	print("Power Grip obtained")
+
+
 ## True while the player is holding a charge (needs the charge beam); health and
 ## missile pickups are pulled toward the player (see Pickup magnet exports).
 func attracts_pickups() -> bool:
@@ -696,6 +753,7 @@ func get_save_data() -> Dictionary:
 		"missile_ammo": missile_ammo,
 		"charge_beam_unlocked": charge_beam_unlocked,
 		"dash_unlocked": dash_unlocked,
+		"power_grip_unlocked": power_grip_unlocked,
 	}
 
 
@@ -709,7 +767,9 @@ func load_save_data(data: Dictionary) -> void:
 	missile_ammo = int(data.get("missile_ammo", missile_ammo))
 	charge_beam_unlocked = bool(data.get("charge_beam_unlocked", charge_beam_unlocked))
 	dash_unlocked = bool(data.get("dash_unlocked", dash_unlocked))
+	power_grip_unlocked = bool(data.get("power_grip_unlocked", power_grip_unlocked))
 	ice_pillar_ability.reset()
+	ledge_grab_ability.reset()
 
 
 func _try_fire_missile() -> void:
@@ -753,6 +813,10 @@ func handle_dash(delta):
 
 	# a slide owns the movement until it ends (its cooldown timers above keep running)
 	if slide_state != SlideState.NONE:
+		return
+
+	# a ledge hang owns the movement too: no dash until the player lets go
+	if ledge_grab_ability.is_active():
 		return
 
 	if is_dashing:
@@ -854,7 +918,7 @@ func _spawn_afterimage() -> void:
 # ==================================================
 
 func apply_gravity(delta):
-	if is_dashing:
+	if is_dashing or ledge_grab_ability.is_active():
 		return
 	if is_on_floor():
 		return
@@ -870,11 +934,7 @@ func handle_jump():
 		return
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		# jump style is decided here only, from the speed at takeoff
-		is_spin_jumping = abs(velocity.x) >= spin_jump_speed_threshold
-		velocity.y = jump_velocity * (spin_jump_velocity_multiplier if is_spin_jumping else 1.0)
-		is_jump_rising = true
-		if not is_spin_jumping:
-			_play_sfx(sfx_jump)
+		_start_jump(abs(velocity.x) >= spin_jump_speed_threshold)
 	elif is_on_floor():
 		is_spin_jumping = false
 
@@ -887,6 +947,15 @@ func handle_jump():
 	elif not Input.is_action_pressed("jump"):
 		velocity.y *= jump_release_multiplier
 		is_jump_rising = false
+
+
+# Takeoff shared by the ground jump and the ledge jump.
+func _start_jump(spin: bool) -> void:
+	is_spin_jumping = spin
+	velocity.y = jump_velocity * (spin_jump_velocity_multiplier if spin else 1.0)
+	is_jump_rising = true
+	if not spin:
+		_play_sfx(sfx_jump)
 
 
 func handle_horizontal_movement():
@@ -1123,6 +1192,17 @@ func update_animation():
 		if sprite.animation != SLIDE_ANIM:
 			sprite.play(SLIDE_ANIM)
 
+	# Ledge poses are chosen by the ability. Without art yet: no ledge_hang holds the last frame of
+	# ledge_grab, anything else missing falls back to idle.
+	elif ledge_grab_ability.is_active():
+		var ledge_anim := String(ledge_grab_ability.get_animation_name())
+		if not _has_anim(ledge_anim):
+			var grab_anim := String(LedgeGrabAbility.ANIM_GRAB)
+			ledge_anim = grab_anim if ledge_anim == String(LedgeGrabAbility.ANIM_HANG) \
+				and sprite.sprite_frames.has_animation(grab_anim) else "idle"
+		if sprite.animation != ledge_anim:
+			sprite.play(ledge_anim)
+
 	elif is_dashing and dash_is_downward and sprite.sprite_frames.has_animation("dash_downward"):
 		sprite.play("dash_downward")
 
@@ -1216,6 +1296,9 @@ func take_damage(amount: int, source = null) -> void:
 	if is_dashing:
 		_end_dash()
 
+	# a hit knocks the player off a ledge (the hang or climb ends and that ledge is not re-grabbed at once)
+	ledge_grab_ability.on_damaged()
+
 	# a hit during the burst drops into recovery (the short shape stays until standing is safe;
 	# shapes are never swapped here because damage arrives from physics callbacks)
 	if slide_state == SlideState.SLIDING:
@@ -1270,6 +1353,7 @@ func play_victory() -> void:
 	velocity = Vector2.ZERO
 	invulnerable = true
 	is_dashing = false
+	ledge_grab_ability.reset()
 	is_spin_jumping = false
 	_reset_charge()
 	for loop_player in [_walk_loop_player, _spin_loop_player]:
@@ -1307,6 +1391,7 @@ func begin_presentation() -> bool:
 	hurt_timer = 0.0
 	knockback_lock_timer = 0.0
 	is_dashing = false
+	ledge_grab_ability.reset()
 	is_spin_jumping = false
 	_aim_press_order.clear()
 	_reset_charge()
@@ -1354,6 +1439,7 @@ func _on_health_died() -> void:
 	velocity = Vector2.ZERO
 	invulnerable = true
 	is_dashing = false
+	ledge_grab_ability.reset()
 	is_spin_jumping = false
 	_reset_charge()
 	for loop_player in [_walk_loop_player, _spin_loop_player]:

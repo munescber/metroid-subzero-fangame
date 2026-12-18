@@ -34,6 +34,8 @@ signal unlocked
 ## `close_delay` with `close_again`, in blue). Off = it returns
 ## to the blue closed gate that one shot opens.
 @export var open_on_unlock: bool = true
+## Whether Power Grip can catch this body's edges. Off by default (see Docs/player_logic/POWER_GRIP_LOGIC.md).
+@export var ledge_grabbable: bool = false
 @export var debug_enabled: bool = false
 
 const PLAYER_BODY_LAYER := 2

@@ -37,9 +37,15 @@ Tracks the version and status of implemented game components.
 ## Player
 
 ### Player (player_rundas)
-- **Current Version:** 1.2.0
-- **Status:** Core mechanics stable, jump physics retuned, larger sprite in progress
-- **Last Updated:** 2026-10-14
+- **Current Version:** 1.3.0
+- **Status:** Power Grip (ledge grab) added; needs manual testing and the ledge animations
+- **Last Updated:** 2026-12-18
+- **Changes in 1.3.0:**
+  - Power Grip: automatic ledge grab, hang, climb, drop and jump away (`Scripts/Player/ledge_grab_ability.gd`)
+  - `power_grip_unlocked` saved with the player; `PowerGripPowerup` pickup
+  - `ledge_grabbable` export (off by default) on gates, breakable tiles and rising bodies
+  - Ground/ledge jump takeoff shared in `_start_jump()`
+  - See `Docs/player_logic/POWER_GRIP_LOGIC.md`
 - **Changes in 1.2.0:**
   - Dedicated `jump_gravity` (800), independent of the project's `default_gravity`
   - Soft apex: reduced gravity (x0.65) while `abs(velocity.y)` is under 60 px/s

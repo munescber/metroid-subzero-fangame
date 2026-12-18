@@ -22,6 +22,8 @@ const ANIM_OPEN := &"open"  # must not loop, or animation_finished never fires
 @export var free_when_open: bool = true
 ## Stable id so the gate stays open after saving. Leave empty for gates that always come back.
 @export var save_id: String = ""
+## Whether Power Grip can catch this body's edges. Off by default (see Docs/player_logic/POWER_GRIP_LOGIC.md).
+@export var ledge_grabbable: bool = false
 @export var debug_enabled: bool = false
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D

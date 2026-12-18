@@ -11,6 +11,7 @@ physics frame, so a refused item (refill while missiles are locked) is collected
 | HealthExpansion | `expansion_amount` (100) | `collect_health_expansion(n)` | always; raises max HP and current HP by n (placeholder missile-expansion sprite) |
 | ChargeBeamPowerup | `save_id` (`chargebeam_powerup`) | `collect_charge_beam()` | always; unlocks charging and the Charge Beam (and the charge-beam pickup magnet). One-time pickup; placeholder missile-expansion sprite |
 | DashPowerup | `save_id` (`dash_powerup`) | `collect_dash()` | always; unlocks the dash, air dash, downward dash and slide. One-time pickup; placeholder missile-expansion sprite |
+| PowerGripPowerup | `save_id` (`power_grip_powerup`) | `collect_power_grip()` | always; unlocks Power Grip (automatic ledge grab, hang and climb). One-time pickup; placeholder sprite. See `player_logic/POWER_GRIP_LOGIC.md` |
 | HealthPickup | `heal_amount` (10) | `heal(n)` | contact; absorbed even at full HP (heal is clamped) |
 | MissileRefill | `refill_amount` (5) | `restore_missiles(n)` | contact once missiles are unlocked (refused while locked); absorbed even at full ammo; never raises max |
 

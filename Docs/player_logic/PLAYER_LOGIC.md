@@ -20,6 +20,7 @@ Controls
 | `shoot` | `J` | Fire a bullet, or hold to charge the beam. |
 | `missile_mode` | `I` | Hold it and press `shoot` to fire a missile. |
 | `dash` | `K` | Dash (on the ground, `S` + `K` is the slide instead; in the air, `S` + `K` is the downward dash). |
+| (hanging) | `W` / `S` / `Space` | With Power Grip, while hanging from a ledge: climb / let go / jump away. See `POWER_GRIP_LOGIC.md`. |
 
 Scene structure
 ---------------
@@ -46,6 +47,7 @@ Physics loop
 ------------
 `_physics_process` runs these steps in order:
 
+0. `ledge_grab_ability.pre_update` (Power Grip hang/climb input and movement; see `POWER_GRIP_LOGIC.md`)
 1. `apply_gravity`
 2. `handle_slide` (starts, steers and keeps the ground slide moving)
 3. `handle_jump`
@@ -58,7 +60,8 @@ Physics loop
 9. Invulnerability blink and timer
 10. `move_and_slide()` — the **only** place that moves the body
 11. Slide end/clearance check (`_update_slide_after_move`)
-12. Wall check that ends a dash
+12. `ledge_grab_ability.detect_after_move` (Power Grip ledge detection)
+13. Wall check that ends a dash
 
 All systems only change `velocity`. Calling `move_and_slide()` more than once
 per frame would move the player twice.
@@ -178,6 +181,7 @@ Animation
 | Condition | Animation |
 |---|---|
 | Sliding or recovering from a slide (and not hurt) | `slide` (kept for the whole slide; falls back to the rows below if the animation does not exist) |
+| Hanging from or climbing a ledge (Power Grip, not hurt) | `ledge_grab` / `ledge_hang` / `ledge_climb`, chosen by the ability; each falls back to `idle` if missing |
 | Not on the floor, not dashing, moving up (`velocity.y < 0`) | `jump` |
 | Not on the floor, not dashing, otherwise | `fall` |
 | Not on the floor, dashing | Keeps the current animation (the dash zeroes `velocity.y`, which would otherwise switch to `fall`). |

@@ -37,6 +37,8 @@ const ANIM_BREAKING := &"breaking"  # must not loop, or animation_finished never
 	set(value):
 		collision_offset = value
 		_apply_collision()
+## Whether Power Grip can catch this tile's edges. Off by default (see Docs/player_logic/POWER_GRIP_LOGIC.md).
+@export var ledge_grabbable: bool = false
 @export var debug_enabled: bool = false
 
 var health_comp: HealthComponent = null

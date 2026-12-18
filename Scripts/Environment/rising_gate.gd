@@ -23,6 +23,9 @@ signal opened
 
 ## Stable id so the gate stays open after saving. Leave empty to never save it.
 @export var save_id: String = ""
+## Whether Power Grip can catch this gate's edges. Off by default; moving bodies are not grabbable yet
+## regardless (see Docs/player_logic/POWER_GRIP_LOGIC.md).
+@export var ledge_grabbable: bool = false
 @export var debug_enabled: bool = false
 
 @onready var body: AnimatableBody2D = $Body

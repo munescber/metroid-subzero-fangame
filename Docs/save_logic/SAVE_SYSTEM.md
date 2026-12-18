@@ -50,7 +50,7 @@ The file is written to `save_slot_1.json.tmp` first and then renamed, so a crash
 	"scene": "res://Scenes/Levels/demo_wrecked_ship_3.tscn",
 	"save_point": "save_room_southeast",
 	"flags": {
-		"player": { "max_health": 100, "health": 100, "missiles_unlocked": true, "missile_max_ammo": 105, "missile_ammo": 105, "charge_beam_unlocked": true, "dash_unlocked": true },
+		"player": { "max_health": 100, "health": 100, "missiles_unlocked": true, "missile_max_ammo": 105, "missile_ammo": 105, "charge_beam_unlocked": true, "dash_unlocked": true, "power_grip_unlocked": true },
 		"gate_start_east": { "open": true },
 		"missile_exp_central": { "collected": true },
 		"boss_phantoon": { "defeated": true }
@@ -90,7 +90,7 @@ An empty `save_id` means the node is never saved. Set the id on the instance in 
 | `RisingGate` | `save_id` | `open` | Jumps to the open position |
 | `Phantoon` | `save_id` | `defeated` via `set_flag` | Frees itself |
 | `MapManager` | built in (`"map"`) | `visited`, `seen` (lists of `"x,y"` strings), `minimap_enabled` and `current` | Restores the minimap discoveries and whether the map was obtained |
-| Player | built in (`"player"`) | max health, health, `missiles_unlocked`, `missile_max_ammo`, `missile_ammo`, `charge_beam_unlocked`, `dash_unlocked` | Restores them |
+| Player | built in (`"player"`) | max health, health, `missiles_unlocked`, `missile_max_ammo`, `missile_ammo`, `charge_beam_unlocked`, `dash_unlocked`, `power_grip_unlocked` | Restores them |
 
 Gates set to `close_again` are never saved, because they return to closed. `BreakableTile` and `RisingPlatform` are intentionally not saved either: broken tiles come back and platforms start lowered whenever the level is reloaded.
 
