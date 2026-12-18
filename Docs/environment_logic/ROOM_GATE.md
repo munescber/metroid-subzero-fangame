@@ -170,6 +170,7 @@ States: `is_opening`, `is_open`, `is_closing`. Signals: `opened`, `closed`.
 | `save_id` | empty | Stable id so the gate stays open after saving. Gates with `close_again` are never saved. See `save_logic/SAVE_SYSTEM.md` |
 | `open_on_unlock` | on | After `unlock()` the gate ends open, then acts like a normal gate (recloses in blue with `close_again`). Off = back to the blue closed gate |
 | `debug_enabled` | off | Prints ignored hits, opening, open and closing events |
+| `ledge_grabbable` | off | Whether Power Grip can catch the gate's edges. See `player_logic/POWER_GRIP_LOGIC.md` |
 
 Public API: `take_damage()` (called by projectiles), `open_instantly()`,
 `close_instantly()`, `lock()`, `lock_instantly()`, `unlock()`, `unlock_instantly()`, flags

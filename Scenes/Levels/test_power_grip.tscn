@@ -1,0 +1,131 @@
+[gd_scene format=3 uid="uid://bljb877pk8im1"]
+
+[ext_resource type="PackedScene" uid="uid://j5gmhjrkkpwd" path="res://Scenes/Player/player.tscn" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="Rect_floor"]
+size = Vector2(1400, 16)
+
+[sub_resource type="RectangleShape2D" id="Rect_ledge"]
+size = Vector2(160, 96)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(16, 320)
+
+[sub_resource type="RectangleShape2D" id="Rect_shelf"]
+size = Vector2(120, 16)
+
+[node name="TestPowerGrip" type="Node2D" unique_id=1354749632]
+
+[node name="Projectiles" type="Node2D" parent="." unique_id=638344033 groups=["projectiles"]]
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=515525718]
+position = Vector2(100, 208)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=79458214]
+shape = SubResource("Rect_floor")
+
+[node name="Visual" type="ColorRect" parent="Floor" unique_id=952324618]
+offset_left = -700.0
+offset_top = -8.0
+offset_right = 700.0
+offset_bottom = 8.0
+color = Color(0.35, 0.4, 0.45, 1)
+
+[node name="RightLedge" type="StaticBody2D" parent="." unique_id=1137799650]
+position = Vector2(220, 168)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightLedge" unique_id=1435052464]
+shape = SubResource("Rect_ledge")
+
+[node name="Visual" type="ColorRect" parent="RightLedge" unique_id=1655047848]
+offset_left = -80.0
+offset_top = -48.0
+offset_right = 80.0
+offset_bottom = 48.0
+color = Color(0.35, 0.45, 0.35, 1)
+
+[node name="LeftLedge" type="StaticBody2D" parent="." unique_id=615356732]
+position = Vector2(-220, 168)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftLedge" unique_id=1326773012]
+shape = SubResource("Rect_ledge")
+
+[node name="Visual" type="ColorRect" parent="LeftLedge" unique_id=1218241114]
+offset_left = -80.0
+offset_top = -48.0
+offset_right = 80.0
+offset_bottom = 48.0
+color = Color(0.35, 0.45, 0.35, 1)
+
+[node name="TallWall" type="StaticBody2D" parent="." unique_id=1390526222]
+position = Vector2(388, 40)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TallWall" unique_id=663657819]
+shape = SubResource("Rect_wall")
+
+[node name="Visual" type="ColorRect" parent="TallWall" unique_id=1008436276]
+offset_left = -8.0
+offset_top = -160.0
+offset_right = 8.0
+offset_bottom = 160.0
+color = Color(0.5, 0.35, 0.35, 1)
+
+[node name="LowCeilingShelf" type="StaticBody2D" parent="." unique_id=834639300]
+position = Vector2(-420, 144)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LowCeilingShelf" unique_id=1988453754]
+shape = SubResource("Rect_shelf")
+
+[node name="Visual" type="ColorRect" parent="LowCeilingShelf" unique_id=964378376]
+offset_left = -60.0
+offset_top = -8.0
+offset_right = 60.0
+offset_bottom = 8.0
+color = Color(0.5, 0.45, 0.25, 1)
+
+[node name="LowCeiling" type="StaticBody2D" parent="." unique_id=1951218032]
+position = Vector2(-420, 100)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LowCeiling" unique_id=1430383596]
+shape = SubResource("Rect_shelf")
+
+[node name="Visual" type="ColorRect" parent="LowCeiling" unique_id=304341961]
+offset_left = -60.0
+offset_top = -8.0
+offset_right = 60.0
+offset_bottom = 8.0
+color = Color(0.3, 0.3, 0.35, 1)
+
+[node name="NoGrabShelf" type="StaticBody2D" parent="." unique_id=590292919]
+position = Vector2(520, 144)
+metadata/ledge_grabbable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NoGrabShelf" unique_id=749884916]
+shape = SubResource("Rect_shelf")
+
+[node name="Visual" type="ColorRect" parent="NoGrabShelf" unique_id=942123352]
+offset_left = -60.0
+offset_top = -8.0
+offset_right = 60.0
+offset_bottom = 8.0
+color = Color(0.55, 0.25, 0.25, 1)
+
+[node name="Player" parent="." unique_id=190811766 instance=ExtResource("1_player")]
+position = Vector2(0, 184)
+dash_unlocked = true
+power_grip_unlocked = true
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=1480468310]
+zoom = Vector2(3, 3)
+
+[node name="Help" type="Label" parent="." unique_id=1123279119]
+offset_left = -190.0
+offset_top = 40.0
+offset_right = 190.0
+offset_bottom = 100.0
+theme_override_font_sizes/font_size = 8
+text = "Power Grip test room
+A/D move, Space jump, K dash. While hanging: W climb, S drop, Space jump away
+Green blocks (5 tiles high): jump at them from either side to grab and climb
+Brown wall far right: no ledge, never grabs. Yellow shelf far left: only 28 px of
+room above it, never grabs. Red shelf far right: ledge_grabbable = false, never grabs"

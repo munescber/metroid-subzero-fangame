@@ -12,6 +12,12 @@ and shares no code with it.
   [ACTIVATION_BUTTON.md](ACTIVATION_BUTTON.md).
 - `Scenes/Levels/level_wrecked_ship_0.tscn` — test wiring (`RisingGate` + `GateButton`).
 
+## Ledge grabbing
+
+`ledge_grabbable` (export on `RisingGate`, off by default) is for Power Grip. `Body` is an
+`AnimatableBody2D`, and moving bodies are never grabbable in this version, so the flag has no
+effect yet. See [POWER_GRIP_LOGIC.md](../player_logic/POWER_GRIP_LOGIC.md).
+
 ## Scene structure
 
 ```text

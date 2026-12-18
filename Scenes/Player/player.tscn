@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" uid="uid://bnn6d7trv376i" path="res://Spritesheets/Rundas/rundas_hurt_v2.png" id="14_bmb2s"]
 [ext_resource type="Texture2D" uid="uid://mppo6gjuemxf" path="res://Spritesheets/Rundas/rundas_idle_v2.png" id="15_bmb2s"]
 [ext_resource type="Texture2D" uid="uid://dm7hf3cwg0eeh" path="res://Spritesheets/Rundas/rundas_slide.png" id="20_ythyg"]
+[ext_resource type="Texture2D" uid="uid://fmb1wovg1uc7" path="res://Spritesheets/Rundas/rundas_ledge_grab.png" id="21_ur3l4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kymcg"]
 size = Vector2(7, 14.5)
@@ -88,6 +89,10 @@ region = Rect2(0, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jhyir"]
 atlas = ExtResource("7_gk6dx")
+region = Rect2(0, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qflxp"]
+atlas = ExtResource("21_ur3l4")
 region = Rect2(0, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_h5u0x"]
@@ -285,6 +290,14 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_qflxp")
+}],
+"loop": 1,
+"name": &"ledge_grab",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_h5u0x")
 }],
 "loop": 1,
@@ -436,7 +449,7 @@ position = Vector2(11, 9)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=181990051]
 sprite_frames = SubResource("SpriteFrames_6ce0r")
-animation = &"hurt"
+animation = &"ledge_grab"
 autoplay = "idle"
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=981234567]

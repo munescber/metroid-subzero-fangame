@@ -54,6 +54,7 @@ tracked missile has `has_exploded == true`, so it opens only on an actual impact
 | `free_when_open` | Free the gate after the animation (default on). |
 | `save_id` | Optional stable id; the open state is stored with `SaveManager.set_flag()` and the gate is freed on load. |
 | `debug_enabled` | Prints state changes. |
+| `ledge_grabbable` | Whether Power Grip can catch the gate's edges (off by default). See `player_logic/POWER_GRIP_LOGIC.md`. |
 
 ## Notes
 

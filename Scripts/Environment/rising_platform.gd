@@ -14,6 +14,9 @@ class_name RisingPlatform
 @export var ease_type: Tween.EaseType = Tween.EASE_OUT
 @export var trans_type: Tween.TransitionType = Tween.TRANS_QUAD
 @export var tile_size: float = 16.0
+## Whether Power Grip can catch this platform's edges. Off by default; moving bodies are not grabbable yet
+## regardless (see Docs/player_logic/POWER_GRIP_LOGIC.md).
+@export var ledge_grabbable: bool = false
 
 @export var debug_enabled: bool = false
 

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Pickups/power_grip_powerup.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://cdk4gkpv48lg0" path="res://Audio/Music/msz_powerup_pickup.wav" id="2_jpgwn"]
+[ext_resource type="Texture2D" uid="uid://b3gikucofefs3" path="res://Tilesets/miscellaneous.png" id="2_tex"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_grip"]
+atlas = ExtResource("2_tex")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_grip"]
+size = Vector2(17.5, 16.125)
+
+[node name="PowerGripPowerup" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_script")
+save_id = "power_grip_powerup"
+pickup_sound = ExtResource("2_jpgwn")
+play_as_music = true
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("AtlasTexture_grip")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+visible = false
+position = Vector2(0, 0.0625)
+shape = SubResource("RectangleShape2D_grip")

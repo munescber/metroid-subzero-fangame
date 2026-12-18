@@ -70,6 +70,7 @@ No "Editable Children" needed:
 | `collision_size` | Size of the solid rectangle. Default `16×16`. |
 | `collision_offset` | Moves only the collision. |
 | `debug_enabled` | Prints damage/destroy logs. |
+| `ledge_grabbable` | Whether Power Grip can catch this tile's edges. Off by default, since the tile can vanish while the player hangs. See `player_logic/POWER_GRIP_LOGIC.md`. |
 
 The texture and shape are `resource_local_to_scene`, so each instance has its
 own copies and editing one never changes another.
